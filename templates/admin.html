@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Admin / Teacher Panel</h2>
+
+<div class="card">
+  <h3>Enter Pupil Result</h3>
+  <form method="post" action="{{ url_for('admin_add_result') }}" class="form">
+    <label>Pupil
+      <select name="pupil_id" required>
+        {% for p in pupils %}
+          <option value="{{ p.id }}">{{ p.class_name }} — {{ p.full_name }} ({{ p.pupil_code }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Subject
+      <select name="subject_id" required>
+        {% for s in subjects %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Term
+      <select name="term"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select>
+    </label>
+    <label>Exam Type
+      <select name="exam_type"><option>End of Term</option><option>Mid-Term Test</option><option>Weekly Test</option></select>
+    </label>
+    <label>Marks (0–100) <input type="number" name="marks" min="0" max="100" required></label>
+    <label>Remarks (optional) <input type="text" name="remarks"></label>
+    <button type="submit">Save Result</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Record Fee Payment</h3>
+  <form method="post" action="{{ url_for('admin_add_payment') }}" class="form">
+    <label>Pupil
+      <select name="pupil_id" required>
+        {% for p in pupils %}
+          <option value="{{ p.id }}">{{ p.class_name }} — {{ p.full_name }} ({{ p.pupil_code }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Amount (UGX) <input type="number" name="amount" min="1" required></label>
+    <label>Date <input type="date" name="date" value="{{ today }}"></label>
+    <label>Term <select name="term"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></label>
+    <label>Method <select name="method"><option>Cash</option><option>Mobile Money</option><option>Bank</option></select></label>
+    <label>Receipt No <input type="text" name="receipt_no"></label>
+    <button type="submit">Record Payment</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Add New Pupil</h3>
+  <form method="post" action="{{ url_for('admin_add_pupil') }}" class="form">
+    <label>Pupil Code <input type="text" name="pupil_code" placeholder="EMPS/2026/003" required></label>
+    <label>Full Name <input type="text" name="full_name" required></label>
+    <label>Class <input type="text" name="class_name" placeholder="P.4 Blue" required></label>
+    <label>Parent Name <input type="text" name="parent_name"></label>
+    <label>Parent Phone <input type="text" name="parent_phone"></label>
+    <label>App Password (blank = pupil123) <input type="text" name="password"></label>
+    <label>Total Fees (UGX) <input type="number" name="total_fees" value="800000" required></label>
+    <button type="submit">Add Pupil</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Add School Event / Calendar</h3>
+  <form method="post" action="{{ url_for('admin_add_event') }}" class="form">
+    <label>Title <input type="text" name="title" placeholder="Visitation Day" required></label>
+    <label>Date <input type="date" name="event_date" required></label>
+    <label>Time <input type="text" name="event_time" placeholder="09:00 AM"></label>
+    <label>Venue <input type="text" name="venue" placeholder="School Grounds"></label>
+    <label>Description <input type="text" name="description"></label>
+    <button type="submit">Add Event</button>
+  </form>
+</div>
+
+<h2>Recent Results</h2>
+{% if recent_results %}
+<table>
+  <tr><th>Pupil</th><th>Class</th><th>Term</th><th>Subject</th><th>Marks</th><th>Grade</th><th></th></tr>
+  {% for r in recent_results %}
+  <tr>
+    <td>{{ r.full_name }} <code>{{ r.pupil_code }}</code></td>
+    <td>{{ r.class_name }}</td>
+    <td>{{ r.term }}</td>
+    <td>{{ r.subject_name }}</td>
+    <td><strong>{{ r.marks }}%</strong></td>
+    <td>{{ r.grade }}</td>
+    <td><form method="post" action="{{ url_for('admin_delete_result', rid=r.id) }}"><button class="danger">Delete</button></form></td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="empty">No results entered yet.</p>
+{% endif %}
+
+<h2>School Events</h2>
+{% if events %}
+<table>
+  <tr><th>Date</th><th>Title</th><th>Venue</th><th></th></tr>
+  {% for e in events %}
+  <tr>
+    <td>{{ e.event_date }}</td>
+    <td>{{ e.title }}</td>
+    <td>{{ e.venue or "—" }}</td>
+    <td><form method="post" action="{{ url_for('admin_delete_event', eid=e.id) }}"><button class="danger">Delete</button></form></td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="empty">No events yet.</p>
+{% endif %}
+{% endblock %}

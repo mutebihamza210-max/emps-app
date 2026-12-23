@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#15803d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>{% block title %}{{ school_name }}{% endblock %}</title>
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon-192.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <!-- Rotating full-screen background wallpapers -->
+  <div class="app-bg" id="appBg">
+    {% for img in wallpapers %}
+      <div class="bg-slide {% if loop.first %}active{% endif %}">
+        <img src="{{ url_for('static', filename=img) }}" alt="School background">
+      </div>
+    {% endfor %}
+    <div class="bg-overlay"></div>
+  </div>
+
+  <header>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <img src="{{ url_for('static', filename='logo.png') }}" alt="EMPS Logo"
+           style="height:44px;width:44px;object-fit:contain;border-radius:8px;background:#fff;padding:2px;">
+      <div>
+        <h1 style="margin:0;">{{ school_name }}</h1>
+        <p class="muted" style="margin:2px 0 0;">"{{ school_motto }}"</p>
+      </div>
+    </div>
+
+    <nav>
+      {% if session.get('pupil_id') %}
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('results') }}">Results</a>
+        <a href="{{ url_for('fees') }}">Fees</a>
+        <a href="{{ url_for('calendar') }}">Calendar</a>
+        <a href="{{ url_for('change_password') }}">Password</a>
+        <form method="post" action="{{ url_for('logout') }}" style="display:inline">
+          <button type="submit" class="danger">Logout</button>
+        </form>
+      {% elif session.get('admin_id') %}
+        <a href="{{ url_for('admin_dashboard') }}">Admin Panel</a>
+        <form method="post" action="{{ url_for('admin_logout') }}" style="display:inline">
+          <button type="submit" class="danger">Logout ({{ session.admin_name }})</button>
+        </form>
+      {% endif %}
+      <button type="button" id="installBtn" class="btn-small" style="display:none;">📲 Install App</button>
+    </nav>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <p class="flash {{ category }}">{{ message }}</p>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <script>
+    // PWA Service Worker
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/static/sw.js").catch(() => {});
+    }
+
+    // Install App button
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("installBtn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) installBtn.style.display = "inline-block";
+    });
+    if (installBtn) {
+      installBtn.addEventListener("click", async () => {
+        if (!deferredPrompt) {
+          alert("Use browser menu ⋮ → 'Install app' or 'Add to Home screen'.");
+          return;
+        }
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.style.display = "none";
+      });
+    }
+
+    // Rotating background wallpapers
+    (function () {
+      const slides = document.querySelectorAll("#appBg .bg-slide");
+      if (slides.length > 1) {
+        let current = 0;
+        setInterval(function () {
+          slides[current].classList.remove("active");
+          current = (current + 1) % slides.length;
+          slides[current].classList.add("active");
+        }, 5000);
+      }
+
+      // Also rotate login photo if present
+      const loginPhotos = document.querySelectorAll(".login-photo-slide");
+      if (loginPhotos.length > 1) {
+        let idx = 0;
+        setInterval(function () {
+          loginPhotos[idx].classList.remove("active");
+          idx = (idx + 1) % loginPhotos.length;
+          loginPhotos[idx].classList.add("active");
+        }, 5000);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Welcome, {{ fees.pupil.full_name }}</h2>
+<p class="muted">Class: <strong>{{ fees.pupil.class_name }}</strong> · Pupil Code: <code>{{ fees.pupil.pupil_code }}</code></p>
+
+<section class="cards">
+  <div class="card"><h3>Total Fees</h3><p>{{ fees.total_fees | ugx }}</p></div>
+  <div class="card income"><h3>Paid</h3><p>{{ fees.paid | ugx }}</p></div>
+  <div class="card {% if fees.remaining > 0 %}expense{% else %}income{% endif %}">
+    <h3>Fees Balance</h3>
+    <p>{% if fees.remaining < 0 %}Credit {{ fees.credit | ugx }}{% else %}{{ fees.remaining | ugx }}{% endif %}</p>
+  </div>
+</section>
+
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0;">
+  <a class="btn" href="{{ url_for('results') }}">View Results ({{ latest_term }})</a>
+  <a class="btn-small" href="{{ url_for('fees') }}">Fees History</a>
+  <a class="btn-small" href="{{ url_for('calendar') }}">School Calendar</a>
+</div>
+
+<h2>Upcoming School Events</h2>
+{% if events %}
+<div class="table-wrap">
+<table>
+  <tr><th>Date</th><th>Title</th><th>Venue</th></tr>
+  {% for e in events %}
+  <tr>
+    <td>{{ e.event_date }}</td>
+    <td>{{ e.title }}</td>
+    <td>{{ e.venue or "—" }}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% else %}
+<p class="empty">No upcoming events.</p>
+{% endif %}
+{% endblock %}

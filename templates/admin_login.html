@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width:380px;margin:50px auto;" class="card">
+  <h2>Admin / Teacher Login</h2>
+  <form method="post" class="form">
+    <label>Username <input type="text" name="username" placeholder="admin" required autofocus></label>
+    <label>Password <input type="password" name="password" required></label>
+    <button type="submit">Login</button>
+  </form>
+  <p class="muted">Default: <code>admin</code> / <code>admin123</code></p>
+  <p class="muted"><a href="{{ url_for('pupil_login') }}">← Pupil Login</a></p>
+</div>
+{% endblock %}

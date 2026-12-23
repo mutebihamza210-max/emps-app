@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Fees Balance — {{ fees.pupil.full_name }}</h2>
+<section class="cards">
+  <div class="card"><h3>Total Fees</h3><p>{{ fees.total_fees | ugx }}</p></div>
+  <div class="card income"><h3>Paid</h3><p>{{ fees.paid | ugx }}</p></div>
+  <div class="card {% if fees.remaining > 0 %}expense{% else %}income{% endif %}">
+    <h3>Balance</h3><p>{{ fees.remaining | ugx }}</p>
+  </div>
+</section>
+
+<h2>Payment History ({{ payments|length }})</h2>
+{% if payments %}
+<table>
+  <tr><th>Date</th><th>Term</th><th>Amount</th><th>Method</th><th>Receipt</th></tr>
+  {% for p in payments %}
+  <tr>
+    <td>{{ p.date }}</td>
+    <td>{{ p.term }}</td>
+    <td>{{ p.amount | ugx }}</td>
+    <td>{{ p.method }}</td>
+    <td>{{ p.receipt_no or "—" }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="empty">No payments recorded yet.</p>
+{% endif %}
+{% endblock %}

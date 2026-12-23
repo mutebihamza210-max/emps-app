@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="toolbar no-print">
+  <h2>Report Card — {{ fees.pupil.full_name }}</h2>
+  <button type="button" class="btn-small" onclick="window.print()">🖨 Print / Save PDF</button>
+</div>
+
+<form method="get" class="inline-form no-print" style="margin-bottom:12px;">
+  <label>Term
+    <select name="term">
+      {% for t in terms %}
+        <option value="{{ t }}" {% if t == selected_term %}selected{% endif %}>{{ t }}</option>
+      {% else %}
+        <option value="">No terms yet</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit">Show</button>
+</form>
+
+{% if results %}
+<section class="cards">
+  <div class="card balance"><h3>Average</h3><p>{{ average }}%</p></div>
+  <div class="card"><h3>Grade</h3><p>{{ overall_grade }}</p></div>
+  <div class="card"><h3>Remark</h3><p style="font-size:15px;">{{ overall_remark }}</p></div>
+</section>
+
+<table>
+  <tr><th>Subject</th><th>Exam</th><th>Marks</th><th>Grade</th><th>Remarks</th></tr>
+  {% for r in results %}
+  <tr>
+    <td>{{ r.subject_name }}</td>
+    <td>{{ r.exam_type }}</td>
+    <td><strong>{{ r.marks }}%</strong></td>
+    <td><span class="tag">{{ r.grade }}</span></td>
+    <td>{{ r.remarks or "—" }}</td>
+  </tr>
+  {% endfor %}
+</table>
+<p class="muted">Printed on {{ printed_on }}</p>
+{% else %}
+<p class="empty">No results published for {{ selected_term or "this term" }} yet.</p>
+{% endif %}
+{% endblock %}

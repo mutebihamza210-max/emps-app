@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Login — {{ school_name }}{% endblock %}
+{% block content %}
+
+<div class="login-wrapper">
+  <div class="login-photo-card">
+
+    {% if wallpapers %}
+    <div class="login-photo-wrap">
+      {% for img in wallpapers %}
+        <img src="{{ url_for('static', filename=img) }}"
+             alt="{{ school_name }}"
+             class="login-photo-slide {% if loop.first %}active{% endif %}">
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="login-photo-caption">
+      <h2>{{ school_name }}</h2>
+      <p>"{{ school_motto }}"</p>
+    </div>
+
+    <div class="login-form-box">
+      <h2 style="margin-top:0;">Pupil / Parent Login</h2>
+
+      <form method="post" class="form">
+        <label>Pupil Code
+          <input type="text" name="pupil_code"
+                 placeholder="e.g. EMPS/2026/001" required autofocus>
+        </label>
+
+        <label>Password
+          <input type="password" name="password" required>
+        </label>
+
+        <button type="submit" style="width:100%;">Login</button>
+      </form>
+
+      <p class="muted" style="margin-top:14px;text-align:center;">
+        Teacher / Admin? <a href="{{ url_for('admin_login') }}">Open Admin Panel</a>
+      </p>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
